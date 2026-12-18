@@ -82,7 +82,7 @@ export function defaultPerms(): PermGrid {
   };
 }
 
-export const AVATAR_COLORS = ['#5E7233', '#6E8046', '#A65F2E', '#5E7A78', '#8A5C46', '#7D6224', '#31391B'];
+export const AVATAR_COLORS = ['#164A3A', '#2F5A4A', '#C93A18', '#5C7A73', '#8F4A33', '#7A5A12', '#15201A'];
 
 export function initialsOf(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);

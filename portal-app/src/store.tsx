@@ -107,7 +107,7 @@ export function useAccount() {
       accountId: account.id,
       who: who ? who.name.split(' ')[0] : 'You',
       initials: who?.initials ?? 'ME',
-      color: who?.color ?? '#6E8046',
+      color: who?.color ?? '#2F5A4A',
       text,
       at: new Date().toISOString(),
     });
@@ -175,7 +175,7 @@ export function newClub(accountId: string, patch: Partial<Club>): Club {
 
 /* ---------- A Good Fit admin actions (house account only) ---------- */
 
-const AGF = { who: 'A Good Fit', initials: 'GF', color: '#5E7233' };
+const AGF = { who: 'A Good Fit', initials: 'GF', color: '#164A3A' };
 
 /** Add a line to any account's activity log. */
 export function addActivity(d: Draft, accountId: string, text: string, by: { who: string; initials: string; color: string } = AGF) {
@@ -260,7 +260,7 @@ export function setViewAs(d: Draft, partnerId: string | undefined) {
     const me = d.team.find((t) => t.id === house.meId);
     if (!p) return;
     addActivity(d, p.id, 'viewed your portal for support (read-only)', { who: house.name.split(' ')[0], initials: house.initials, color: house.color });
-    addActivity(d, house.id, `viewed ${p.name}’s portal for support`, { who: me ? me.name.split(' ')[0] : 'You', initials: me?.initials ?? 'ME', color: me?.color ?? '#6E8046' });
+    addActivity(d, house.id, `viewed ${p.name}’s portal for support`, { who: me ? me.name.split(' ')[0] : 'You', initials: me?.initials ?? 'ME', color: me?.color ?? '#2F5A4A' });
   }
   d.viewAs = partnerId;
 }

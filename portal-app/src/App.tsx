@@ -89,7 +89,7 @@ export function App() {
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div className="toast" key={t.id}>
-            <Icon name="check" size={16} color="#C9D4AE" stroke={2.4} />
+            <Icon name="check" size={16} color="#A8D5BF" stroke={2.4} />
             {t.text}
           </div>
         ))}
