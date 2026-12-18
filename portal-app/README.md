@@ -30,7 +30,7 @@ npm run build    # type-checks, then builds into ../portal (served by GitHub Pag
 | `#/overview` | Stats, coming up, featured events, suggestions waiting, plan usage |
 | `#/events`, `#/events/:id` | All club and featured events by Upcoming, Drafts and review, Past. Event pages show results for featured events and details for club events |
 | `#/feature`, `#/feature/:id` | Feature an event: details, audience, package, live preview, submit for review or save a draft |
-| `#/club`, `#/club/new`, `#/club/edit/:id` | Start a club (Partner and house only), edit the club page, pin an announcement, create and edit club events |
+| `#/club`, `#/club/new`, `#/club/edit/:id` | Start a club (any partner, Starter or Pro, and the house account), edit the club page, pin an announcement, create and edit club events |
 | `#/suggestions` | Approve or decline member-suggested rides, and handle rides using the club's name |
 | `#/team` | People and roles, invites, the permission grid, the activity log |
 | `#/billing` | Plan, upgrade or switch, invoices. House account has no billing |
@@ -60,9 +60,9 @@ The login page lists sample logins for testing: GoodCo (super admin), Lumen Yoga
 Every write goes through `update()` in a page, next to a `log()` call for the activity log. To go live, swap each of those for an API call and load state from the server instead of `seed()`. The server must also enforce what the UI enforces today:
 
 - **Permissions.** The `can()` check in `useAccount()` hides or disables actions by role. The server has to check the same grid on every request.
-- **Partner limits.** Partner allows 4 featured events a month, and only Partner and house accounts can start a club.
+- **Plan limits.** Pro includes 4 featured events a month; Starter pays per featured event. Show-up rate, cost per RSVP and team roles are Pro only. Any verified partner can start a club. Starter billing starts once the business is verified.
 - **Charges.** Featured events are charged only after approval.
 - **Admin.** Only the house account can reach Partners. Verifying, approving, offboarding and reactivating must be admin-only on the server, and offboarding must revoke the partner's sessions. View as partner must be read-only on the server too, and logged.
 - **Privacy.** Partners see counts only. Never member names, ages or dating status.
 
-Prices are placeholders while pricing is finalized.
+Prices are final (pricing set A, locked 12/18).
