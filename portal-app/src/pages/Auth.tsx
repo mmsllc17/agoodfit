@@ -94,7 +94,7 @@ export function Login() {
                 <span className="row-meta">{a.email}</span>
               </span>
               <span className={'tag ' + (a.kind === 'house' ? 'tag--olive' : a.status === 'offboarded' ? 'tag--muted' : !a.verified ? 'tag--gold' : 'tag--muted')}>
-                {a.kind === 'house' ? 'Super admin' : a.status === 'offboarded' ? 'Offboarded' : !a.verified ? 'Pending' : a.plan === 'Partner' ? 'Partner' : 'Pay as you go'}
+                {a.kind === 'house' ? 'Super admin' : a.status === 'offboarded' ? 'Offboarded' : !a.verified ? 'Pending' : a.plan}
               </span>
             </button>
           ))}

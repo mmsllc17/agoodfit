@@ -13,7 +13,8 @@ export function Team() {
   const [invite, setInvite] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
   const isOwner = !readOnly && me?.role === 'Owner';
-  const canManage = can('team');
+  const starter = account.plan === 'Starter';
+  const canManage = can('team') && !starter;
   const grid = state.perms[account.id];
   const activity = state.activity.filter((a) => a.accountId === account.id).slice(0, 8);
 
@@ -55,7 +56,12 @@ export function Team() {
           )
         }
       />
-      {!canManage && !readOnly && <Notice>Your role can see the team but can’t change it. Owners and admins manage the team.</Notice>}
+      {starter && (
+        <Notice>
+          Team roles are part of Partner Pro. On Starter, only the owner signs in. <a className="link" href="#/billing">See Pro</a>
+        </Notice>
+      )}
+      {!starter && !canManage && !readOnly && <Notice>Your role can see the team but can’t change it. Owners and admins manage the team.</Notice>}
 
       <div className="cols">
         <div className="cols__main">

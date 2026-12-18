@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { BarChart, HBars, LineChart } from '../components/charts';
-import { Avatar, Card, Notice, PageHead, Stat } from '../components/ui';
+import { Avatar, Card, Notice, PageHead, ProStat, Stat } from '../components/ui';
 import { useAccount } from '../store';
 import { go } from '../router';
 import { clubMemberSeries, countInRange, dayRange, daysIn, featuredInRange, grain, MAX_DAYS, memberSeries, mergeShares, paidInRange, presetWindow, PRESETS, priorWindow, revenueByMonth, today, toPoints, totals, viewsPerDay, windowLabel, type PresetId, type Window } from '../analytics';
-import { dateInput, fmtShort, money, num, pct } from '../lib';
+import { dateInput, fmtShort, money, num, pct, PRO_MONTHLY, STARTER_MONTHLY } from '../lib';
 import type { Account } from '../types';
 
 const parseDay = (v: string) => {
@@ -165,7 +165,8 @@ function PlatformAnalytics({ range }: { range: Window }) {
   const views = viewsPerDay(state.events, range);
   const revenue = paidInRange(state.invoices, range);
   const revenuePrev = paidInRange(state.invoices, prior);
-  const partnerPlans = activeBiz.filter((a) => a.plan === 'Partner').length;
+  const partnerPlans = activeBiz.filter((a) => a.plan === 'Pro').length;
+  const starterPlans = activeBiz.filter((a) => a.plan === 'Starter' && a.verified).length;
   const activePrev = mPrev.active[mPrev.active.length - 1];
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
   // Comparing very long ranges to the period before isn't meaningful yet.
@@ -207,7 +208,7 @@ function PlatformAnalytics({ range }: { range: Window }) {
       <h2 className="section-title">Partners and revenue</h2>
       <div className="stats">
         <Stat label="Revenue" value={money(revenue)} note={delta(revenue, revenuePrev) ?? windowLabel(range)} />
-        <Stat label="Active partners" value={activeBiz.length} note={`${partnerPlans} on the Partner plan`} tone="muted" />
+        <Stat label="Active partners" value={activeBiz.length} note={`${partnerPlans} on Pro`} tone="muted" />
         <Stat label="New sign-ups" value={signups} note={`${businesses.filter((a) => a.status === 'active' && !a.verified).length} waiting for verification`} tone="muted" />
         <Stat label="Offboarded" value={offboarded} note="In this period" tone="muted" />
       </div>
@@ -219,11 +220,11 @@ function PlatformAnalytics({ range }: { range: Window }) {
           <HBars
             unit=""
             rows={[
-              ['Partner', partnerPlans],
-              ['Pay as you go', activeBiz.length - partnerPlans],
+              ['Pro', partnerPlans],
+              ['Starter', activeBiz.length - partnerPlans],
             ]}
           />
-          <p className="muted small">Monthly recurring revenue: {money(partnerPlans * 299)}</p>
+          <p className="muted small">Monthly recurring revenue: {money(partnerPlans * PRO_MONTHLY + starterPlans * STARTER_MONTHLY)}</p>
         </Card>
       </div>
 
@@ -315,11 +316,11 @@ function AccountAnalytics({ account, range, own = false }: { account: Account; r
       <div className="stats">
         <Stat label="Featured views" value={num(t.views)} note={`${featured.length} featured ${featured.length === 1 ? 'event' : 'events'} ran`} />
         <Stat label="RSVPs" value={num(t.rsvps)} note={`${pct(t.rsvps, t.taps)}% of taps`} />
-        <Stat label="Check-ins" value={num(t.checkins)} note={t.checkins ? `${pct(t.checkins, t.rsvps)}% of RSVPs` : 'Counted at each event'} tone="muted" />
+        {own && account.plan === 'Starter' ? <ProStat label="Show-up rate" /> : <Stat label="Check-ins" value={num(t.checkins)} note={t.checkins ? `${pct(t.checkins, t.rsvps)}% of RSVPs` : 'Counted at each event'} tone="muted" />}
         {account.kind === 'house' ? (
           <Stat label="Club members" value={club ? num(club.members) : '–'} note={club ? `+${num(members[members.length - 1] - members[0])} in this period` : 'No club'} />
         ) : (
-          <Stat label="Paid" value={money(paid)} note={cost ? `${money(Math.round(cost * 100) / 100)} per RSVP` : 'In this period'} tone="muted" />
+          <Stat label="Paid" value={money(paid)} note={cost && !(own && account.plan === 'Starter') ? `${money(Math.round(cost * 100) / 100)} per RSVP` : 'In this period'} tone="muted" />
         )}
       </div>
 

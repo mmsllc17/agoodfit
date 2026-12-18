@@ -160,6 +160,8 @@ class Screen extends React.Component {
 const root = ReactDOM.createRoot(document.getElementById('root'));
 let current = null, skipHash = null;
 async function show(name, push){
+  // On phones, partner portal screens open the responsive portal app instead of a shrunken desktop frame.
+  if (DESKTOP_ONLY.test(name) && Math.min(screen.width, window.innerWidth) <= 700) { location.href = '../portal/' + (name === 'Biz-Signup' ? '#/signup' : '#/overview'); return; }
   let s;
   try { s = await load(name); } catch (e) { toast('That screen isn’t in the test build yet.'); return; }
   document.getElementById('loading').style.display = 'none';

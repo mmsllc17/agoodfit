@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon';
 import { Button, Card, Chip, Empty, Field, LinkButton, Notice, PageHead } from '../components/ui';
 import { useAccount } from '../store';
 import { go } from '../router';
-import { dateInput, estimateReach, fmtDay, fmtTime, INTERESTS, NEIGHBORHOODS, num, PACKAGES, PARTNER_EVENTS_PER_MONTH, pkgInfo, timeInput, toIso, uid, daysFromToday } from '../lib';
+import { dateInput, estimateReach, fmtDay, fmtTime, INTERESTS, NEIGHBORHOODS, num, PACKAGES, PRO_EVENTS_PER_MONTH, PRO_MONTHLY, pkgInfo, timeInput, toIso, uid, daysFromToday } from '../lib';
 import type { AppEvent, PackageId } from '../types';
 
 export function Feature({ id }: { id?: string }) {
@@ -11,7 +11,7 @@ export function Feature({ id }: { id?: string }) {
   const existing = id ? events.find((e) => e.id === id && e.kind === 'featured') : undefined;
   const isHouse = account.kind === 'house';
   const usedThisMonth = events.filter((e) => e.kind === 'featured' && e.pkg === 'partner' && e.status !== 'draft' && new Date(e.featureStart ?? e.createdAt).getMonth() === new Date().getMonth()).length;
-  const partnerLeft = account.plan === 'Partner' ? Math.max(0, PARTNER_EVENTS_PER_MONTH - usedThisMonth) : 0;
+  const partnerLeft = account.plan === 'Pro' ? Math.max(0, PRO_EVENTS_PER_MONTH - usedThisMonth) : 0;
   const defaultPkg: PackageId = isHouse ? 'house' : partnerLeft > 0 ? 'partner' : 'boost';
   const start = existing ? existing.start : daysFromToday(7, '09:00');
 
@@ -193,23 +193,23 @@ export function Feature({ id }: { id?: string }) {
               </h2>
               <div className="pkgs" role="radiogroup" aria-label="Package">
                 {pkgs.map((p) => {
-                  const disabled = p.id === 'partner' && (account.plan !== 'Partner' || (partnerLeft === 0 && existing?.pkg !== 'partner'));
+                  const disabled = p.id === 'partner' && (account.plan !== 'Pro' || (partnerLeft === 0 && existing?.pkg !== 'partner'));
                   const on = f.pkg === p.id;
                   return (
                     <button key={p.id} type="button" role="radio" aria-checked={on} disabled={disabled} className={'pkg' + (on ? ' pkg--on' : '')} onClick={() => setF({ ...f, pkg: p.id })}>
                       <span className="pkg__name">{p.name}</span>
-                      <span className="pkg__price">{p.id === 'partner' ? (account.plan === 'Partner' ? 'Included' : '$299/mo') : p.priceLabel}</span>
+                      <span className="pkg__price">{p.id === 'partner' ? 'Included' : p.priceLabel}</span>
                       <span className="pkg__runs">{p.runs}</span>
                       <span className="pkg__where">{p.where}</span>
                       {p.id === 'partner' && (
-                        <span className="pkg__note">{account.plan === 'Partner' ? `${partnerLeft} of ${PARTNER_EVENTS_PER_MONTH} left this month` : 'Partner plan only'}</span>
+                        <span className="pkg__note">{account.plan === 'Pro' ? `${partnerLeft} of ${PRO_EVENTS_PER_MONTH} left this month` : `Pro only · ${PRO_EVENTS_PER_MONTH} a month for $${PRO_MONTHLY}`}</span>
                       )}
                     </button>
                   );
                 })}
               </div>
               {err('pkg') && <p className="field__error">{err('pkg')}</p>}
-              <p className="muted small">Prices are placeholders while pricing is finalized.</p>
+              <p className="muted small">{account.plan === 'Pro' ? 'Once your included events are used, extra events use Spotlight or Boost pricing.' : <>Starter features events one at a time. <a className="link" href="#/billing">Pro</a> includes {PRO_EVENTS_PER_MONTH} a month for ${PRO_MONTHLY}.</>}</p>
             </Card>
           )}
         </div>
@@ -242,7 +242,7 @@ export function Feature({ id }: { id?: string }) {
                 <dt>Runs</dt>
                 <dd>{isHouse ? '7 days' : pkg?.runs}</dd>
                 <dt className="summary__total">Total</dt>
-                <dd className="summary__total">{isHouse ? 'Free' : f.pkg === 'partner' ? 'Included in Partner' : pkg?.priceLabel}</dd>
+                <dd className="summary__total">{isHouse ? 'Free' : f.pkg === 'partner' ? 'Included in Pro' : pkg?.priceLabel}</dd>
               </dl>
               <Button size="lg" className="w-full" onClick={() => save('review')}>
                 Submit for review

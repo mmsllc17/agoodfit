@@ -154,7 +154,8 @@ class Screen extends React.Component {
 const root = ReactDOM.createRoot(document.getElementById('root'));
 let current = null, skipHash = null;
 async function show(name, push){
-  if (DESKTOP_ONLY.test(name)) { toast('The business portal is a desktop site. Open it on a laptop.'); return; }
+  // The partner portal is its own responsive web app (desktop and phone).
+  if (DESKTOP_ONLY.test(name)) { location.href = './portal/' + (name === 'Biz-Signup' ? '#/signup' : '#/overview'); return; }
   let s;
   try { s = await load(name); } catch (e) { toast('That screen isn’t in the test build yet.'); return; }
   document.getElementById('loading').style.display = 'none';

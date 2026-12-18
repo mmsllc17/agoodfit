@@ -130,7 +130,7 @@ export function createAccount(
     initials: initialsOf(input.name).slice(0, 2),
     color: colorFor(input.name),
     kind: 'business',
-    plan: 'Pay as you go',
+    plan: 'Starter',
     verified: false,
     category: input.category,
     address: input.address,
@@ -197,7 +197,7 @@ export function approveEvent(d: Draft, id: string) {
     hoods: (x.hoods ?? ['Other']).slice(0, 3).map((h, i) => [h, [46, 32, 22][i] ?? 10]) as [string, number][],
     interests: (x.interests ?? ['Other']).slice(0, 3).map((h, i) => [h, [58, 27, 15][i] ?? 10]) as [string, number][],
   };
-  const pkgPrices: Record<string, number> = { spotlight: 49, boost: 129 };
+  const pkgPrices: Record<string, number> = { spotlight: 29, boost: 79 };
   const price = x.pkg ? pkgPrices[x.pkg] : 0;
   if (price) d.invoices.push({ id: uid('in'), accountId: x.accountId, date: new Date().toISOString(), desc: `${x.pkg === 'boost' ? 'Boost' : 'Spotlight'} · ${x.title}`, amount: price, status: 'Paid' });
   addActivity(d, x.accountId, `approved ${x.title}. It’s live in the app.`);
@@ -215,6 +215,11 @@ export function verifyAccount(d: Draft, id: string) {
   const a = d.accounts.find((x) => x.id === id);
   if (!a) return;
   a.verified = true;
+  // Starter billing starts once a business is verified.
+  if (a.plan === 'Starter' && !a.renewsOn) {
+    a.renewsOn = new Date(Date.now() + 30 * 86400000).toISOString();
+    d.invoices.push({ id: uid('in'), accountId: id, date: new Date().toISOString(), desc: 'Starter plan · monthly', amount: 49, status: 'Paid' });
+  }
   addActivity(d, id, `verified ${a.name}`);
 }
 
@@ -242,7 +247,7 @@ export function reactivateAccount(d: Draft, id: string) {
   a.offboardedAt = undefined;
   a.offboardReason = undefined;
   a.offboardNote = undefined;
-  if (a.plan === 'Partner') a.plan = 'Pay as you go';
+  if (a.plan === 'Pro') a.plan = 'Starter';
   addActivity(d, id, `reactivated ${a.name}`);
 }
 

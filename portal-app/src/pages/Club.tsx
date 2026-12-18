@@ -7,33 +7,11 @@ import { ACTIVITIES, dateInput, daysFromToday, fmtWhen, num, PACES, pct, timeInp
 import type { AppEvent } from '../types';
 
 export function ClubPage() {
-  const { account, club, can } = useAccount();
+  const { club, can } = useAccount();
   if (!club) {
-    if (account.kind === 'business' && account.plan !== 'Partner') return <ClubUpsell />;
     return <StartClub />;
   }
   return <ClubHome canEdit={can('editClub')} />;
-}
-
-function ClubUpsell() {
-  return (
-    <>
-      <PageHead title="Club" />
-      <Card className="success">
-        <span className="icon-circle icon-circle--gold">
-          <Icon name="flag" size={22} />
-        </span>
-        <h2 className="card-display">Start a club on the Partner plan</h2>
-        <p className="muted">
-          Clubs give your regulars a home in the app: club rides and classes, a member chat, a leaderboard and announcements. Members join for free. Starting a club is part of
-          the Partner plan.
-        </p>
-        <div className="row-gap center">
-          <LinkButton href="#/billing">See the Partner plan</LinkButton>
-        </div>
-      </Card>
-    </>
-  );
 }
 
 function StartClub() {
@@ -65,7 +43,7 @@ function StartClub() {
 
   return (
     <>
-      <PageHead title="Start your club" sub="Your Partner plan includes a club. Members join for free and see your club events, chat and announcements in the app." />
+      <PageHead title="Start your club" sub="Every partner plan includes a club. Members join for free and see your club events, chat and announcements in the app." />
       <div className="cols">
         <Card className="cols__main">
           <div className="form">

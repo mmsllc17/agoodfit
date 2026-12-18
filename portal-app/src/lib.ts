@@ -38,13 +38,18 @@ export interface PackageInfo {
 }
 
 export const PACKAGES: PackageInfo[] = [
-  { id: 'spotlight', name: 'Spotlight', price: 49, priceLabel: '$49', days: 3, runs: '3 days', where: 'Top slot on the Events tab' },
-  { id: 'boost', name: 'Boost', price: 129, priceLabel: '$129', days: 7, runs: '7 days', where: 'Events plus a card in Home feeds' },
-  { id: 'partner', name: 'Partner', price: 0, priceLabel: 'Included', days: 7, runs: '7 days', where: 'Events, Home and the Community hub' },
+  { id: 'spotlight', name: 'Spotlight', price: 29, priceLabel: '$29', days: 3, runs: '3 days', where: 'Top slot on the Events tab' },
+  { id: 'boost', name: 'Boost', price: 79, priceLabel: '$79', days: 7, runs: '7 days', where: 'Events plus a card in Home feeds' },
+  { id: 'partner', name: 'Pro', price: 0, priceLabel: 'Included', days: 7, runs: '7 days', where: 'Events, Home and the Community hub' },
 ];
 
-export const PARTNER_MONTHLY = 299;
-export const PARTNER_EVENTS_PER_MONTH = 4;
+/** Pricing set A, locked 12/18. */
+export const STARTER_MONTHLY = 49;
+export const PRO_MONTHLY = 149;
+export const PRO_EVENTS_PER_MONTH = 4;
+/** What one included featured event costs a Pro partner. */
+export const PRO_COST_PER_EVENT = PRO_MONTHLY / PRO_EVENTS_PER_MONTH;
+export const planPrice = (plan: string) => (plan === 'Pro' ? PRO_MONTHLY : plan === 'Starter' ? STARTER_MONTHLY : 0);
 
 export const pkgInfo = (id?: PackageId) => PACKAGES.find((p) => p.id === id);
 

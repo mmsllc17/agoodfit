@@ -74,7 +74,7 @@ export function Sidebar({ path }: { path: string }) {
           <span className="acct__text">
             <span className="acct__name">{account.name}</span>
             <span className={'acct__meta' + (account.verified && account.kind === 'business' ? ' acct__meta--ok' : '')}>
-              {isAdmin ? 'Parent company · Super admin' : account.verified ? `✓ Verified · ${account.plan === 'Partner' ? 'Partner plan' : 'Pay as you go'}` : 'Verification pending'}
+              {isAdmin ? 'Parent company · Super admin' : account.verified ? `✓ Verified · Partner ${account.plan}` : 'Verification pending'}
             </span>
           </span>
         </div>

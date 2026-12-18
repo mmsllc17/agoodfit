@@ -20,7 +20,7 @@ export interface Account {
   initials: string;
   color: string;
   kind: 'business' | 'house';
-  plan: 'Partner' | 'House' | 'Pay as you go';
+  plan: 'Pro' | 'Starter' | 'House';
   verified: boolean;
   category: string;
   address: string;

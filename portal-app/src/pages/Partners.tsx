@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Avatar, Button, Card, Empty, Field, LinkButton, Modal, Notice, PageHead, Stat, StatusBadge } from '../components/ui';
 import { approveEvent, offboardAccount, reactivateAccount, sendBackEvent, setViewAs, useAccount, useStore, verifyAccount } from '../store';
 import { go } from '../router';
-import { fmtLong, fmtShort, fmtWhen, money, num, PARTNER_MONTHLY, pkgInfo } from '../lib';
+import { fmtLong, fmtShort, fmtWhen, money, num, PRO_MONTHLY, pkgInfo, STARTER_MONTHLY } from '../lib';
 import type { Account, AppEvent } from '../types';
 
 const DAY = 86400000;
@@ -105,8 +105,9 @@ export function Partners() {
   const off = partners.filter((a) => a.status === 'offboarded');
   const queue = state.events.filter((e) => e.kind === 'featured' && e.status === 'review' && partners.some((p) => p.id === e.accountId)).sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt));
   const revenue =
-    partners.filter((a) => a.status === 'active' && a.plan === 'Partner').length * PARTNER_MONTHLY +
-    state.invoices.filter((i) => i.status === 'Paid' && !i.desc.startsWith('Partner plan') && Date.now() - +new Date(i.date) < 30 * DAY).reduce((s, i) => s + i.amount, 0);
+    partners.filter((a) => a.status === 'active' && a.plan === 'Pro').length * PRO_MONTHLY +
+    partners.filter((a) => a.status === 'active' && a.plan === 'Starter' && a.verified).length * STARTER_MONTHLY +
+    state.invoices.filter((i) => i.status === 'Paid' && !/^(Pro|Starter) plan/.test(i.desc) && Date.now() - +new Date(i.date) < 30 * DAY).reduce((s, i) => s + i.amount, 0);
 
   const list = (tab === 'active' ? active : tab === 'pending' ? pending : off).filter((a) => (a.name + ' ' + a.email + ' ' + a.category).toLowerCase().includes(q.trim().toLowerCase()));
   const evCount = (id: string) => state.events.filter((e) => e.accountId === id && e.kind === 'featured' && e.status !== 'draft');
@@ -117,10 +118,10 @@ export function Partners() {
       <PageHead eyebrow="GoodCo Bike Club · Super admin" title="Partners" sub="Every business on A Good Fit for Business." />
 
       <div className="stats">
-        <Stat label="Active partners" value={active.length} note={`${partners.filter((a) => a.status === 'active' && a.plan === 'Partner').length} on the Partner plan`} tone="muted" />
+        <Stat label="Active partners" value={active.length} note={`${partners.filter((a) => a.status === 'active' && a.plan === 'Pro').length} on Pro`} tone="muted" />
         <Stat label="Needs verification" value={pending.length} note={pending.length ? 'Usually within 1 business day' : 'All caught up'} tone={pending.length ? 'olive' : 'muted'} />
         <Stat label="Featured in review" value={queue.length} note={queue.length ? 'Waiting for a decision' : 'All caught up'} tone={queue.length ? 'olive' : 'muted'} />
-        <Stat label="Revenue, last 30 days" value={money(revenue)} note="Partner plans plus single events" tone="muted" />
+        <Stat label="Revenue, last 30 days" value={money(revenue)} note="Starter and Pro plans plus single events" tone="muted" />
       </div>
 
       {queue.length > 0 && (
@@ -137,7 +138,7 @@ export function Partners() {
                     </span>
                     {e.details && <span className="row-meta row-quote">“{e.details}”</span>}
                   </span>
-                  <span className="tag tag--gold">{p ? `${p.name} · ${p.id === 'partner' ? 'Included' : p.priceLabel}` : 'Featured'}</span>
+                  <span className="tag tag--gold">{p ? `${p.id === 'partner' ? 'Pro · Included' : `${p.name} · ${p.priceLabel}`}` : 'Featured'}</span>
                   <ReviewActions e={e} />
                 </div>
               );
@@ -450,7 +451,7 @@ export function PartnerDetail({ id }: { id: string }) {
             </>
           }
         >
-          <p>Their team can sign in again on Pay as you go. Events that were ended stay ended, and they’ll need to feature new ones.</p>
+          <p>Their team can sign in again on Starter. Events that were ended stay ended, and they’ll need to feature new ones.</p>
         </Modal>
       )}
     </>
@@ -485,7 +486,7 @@ function OffboardModal({ partner, liveCount, going, onClose, onConfirm }: { part
             ? `${liveCount} live or upcoming ${liveCount === 1 ? 'event ends' : 'events end'} now, and ${num(going)} ${going === 1 ? 'member going is' : 'members going are'} notified.`
             : 'They have no live or upcoming events.'}
         </li>
-        <li>{partner.plan === 'Partner' ? 'Their Partner plan stops renewing. No more charges.' : 'No more charges.'}</li>
+        <li>{`Their ${partner.plan} plan stops renewing. No more charges.`}</li>
         <li>Their club and featured events disappear from the app. Records stay for reporting.</li>
       </ul>
       <Field label="Reason">

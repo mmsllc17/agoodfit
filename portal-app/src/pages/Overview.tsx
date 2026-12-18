@@ -1,7 +1,7 @@
 import { BarChart } from '../components/charts';
-import { Avatar, Card, Empty, LinkButton, Meter, Notice, PageHead, Stat, StatusBadge } from '../components/ui';
+import { Avatar, Card, Empty, LinkButton, Meter, Notice, PageHead, ProStat, Stat, StatusBadge } from '../components/ui';
 import { useAccount } from '../store';
-import { fmtShort, fmtWhen, num, PARTNER_EVENTS_PER_MONTH, pct, pkgInfo } from '../lib';
+import { fmtShort, fmtWhen, money, num, PRO_EVENTS_PER_MONTH, PRO_MONTHLY, pct, pkgInfo, STARTER_MONTHLY } from '../lib';
 import type { AppEvent } from '../types';
 
 const DAY = 86400000;
@@ -100,7 +100,7 @@ export function Overview() {
               <Stat label="Views" value={num(cur.views)} note={change(cur.views, prev.views) ?? 'From featured events'} />
               <Stat label="Taps" value={num(cur.taps)} note={`${pct(cur.taps, cur.views)}% of views`} />
               <Stat label="RSVPs" value={num(cur.rsvps)} note={`${pct(cur.rsvps, cur.taps)}% of taps`} />
-              <Stat label="Check-ins" value={num(cur.checkins)} note={cur.checkins ? `${pct(cur.checkins, cur.rsvps)}% of RSVPs showed up` : 'Counted at each event'} tone={cur.checkins ? 'olive' : 'muted'} />
+              {account.plan === 'Starter' ? <ProStat label="Show-up rate" /> : <Stat label="Check-ins" value={num(cur.checkins)} note={cur.checkins ? `${pct(cur.checkins, cur.rsvps)}% of RSVPs showed up` : 'Counted at each event'} tone={cur.checkins ? 'olive' : 'muted'} />}
             </div>
           </>
         )
@@ -252,18 +252,18 @@ export function Overview() {
           )}
 
           {account.kind === 'business' &&
-            (account.plan === 'Partner' ? (
-              <Card title="Partner plan" action={<span className="tag tag--olive">Active</span>}>
+            (account.plan === 'Pro' ? (
+              <Card title="Partner Pro" action={<span className="tag tag--olive">Active</span>}>
                 <p className="muted">
-                  {usedThisMonth} of {PARTNER_EVENTS_PER_MONTH} featured events used this month.
+                  {money(PRO_MONTHLY)} a month. {usedThisMonth} of {PRO_EVENTS_PER_MONTH} featured events used this month.
                   {account.renewsOn ? ` Renews ${fmtShort(account.renewsOn)}.` : ''}
                 </p>
-                <Meter value={usedThisMonth} max={PARTNER_EVENTS_PER_MONTH} tone="gold" />
+                <Meter value={usedThisMonth} max={PRO_EVENTS_PER_MONTH} tone="gold" />
               </Card>
             ) : (
-              <Card title="Pay as you go" action={<span className="tag tag--muted">Current plan</span>}>
+              <Card title="Partner Starter" action={<span className="tag tag--olive">Active</span>}>
                 <p className="muted">
-                  Feature single events from {pkgInfo('spotlight')!.priceLabel}. Partner adds up to 4 featured events a month and lets you start a club.
+                  {money(STARTER_MONTHLY)} a month. Feature single events from {pkgInfo('spotlight')!.priceLabel}. Pro includes {PRO_EVENTS_PER_MONTH} featured events a month, full results and team roles.
                 </p>
                 <LinkButton href="#/billing" kind="outline" size="sm">
                   Compare plans

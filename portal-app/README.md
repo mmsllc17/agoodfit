@@ -1,10 +1,15 @@
 # A Good Fit for Business: partner portal
 
-The desktop web app where partner businesses and the GoodCo house account feature events, run their club and manage their team.
+The web app, for desktop and phone, where partner businesses and the GoodCo house account feature events, run their club and manage their team.
 
 This is a working front end on sample data. Everything clicks through and saves in the browser, but there is no server yet: no real sign-in, payments, review queue or member data.
 
 **Live:** https://mmsllc17.github.io/agoodfit/portal/
+
+## Plans (pricing set A, locked 12/18)
+
+- **Partner Starter, $49/mo:** partner profile, unlimited events (including a club) and basic results (views, taps, RSVPs). Featuring is paid per event: Spotlight $29 for 3 days, Boost $79 for 7 days.
+- **Partner Pro, $149/mo:** everything in Starter, plus 4 featured events a month included, full results (show-up rate, cost per RSVP) and team roles.
 
 ## Run it
 
@@ -19,7 +24,7 @@ npm run build    # type-checks, then builds into ../portal (served by GitHub Pag
 
 | Route | Page |
 | --- | --- |
-| `#/login`, `#/signup` | Log in and create a business account (new accounts start unverified on Pay as you go) |
+| `#/login`, `#/signup` | Log in and create a business account (new accounts start unverified on Starter; billing starts once verified) |
 | `#/partners`, `#/partners/:id` | House account only: every partner, the featured-event review queue, verify, discontinue (offboard) and reactivate |
 | `#/analytics`, `#/analytics?view=:id` | Partners see their own analytics (featured views, RSVPs, check-ins, spend, audience, club). The house account also gets platform analytics (members, partners and revenue, featured events) for any range: last 7, 30 or 90 days, this month, last month, year to date, last 12 months, or a custom range up to 2 years, and the same view for any single partner or the house account |
 | `#/overview` | Stats, coming up, featured events, suggestions waiting, plan usage |
@@ -37,7 +42,7 @@ The GoodCo Bike Club house account is the super admin. It runs its own club like
 
 For support, the house account can **View as partner**: it opens that partner's portal exactly as they see it, read-only, under a banner with an Exit button. Every visit is logged in both accounts' activity. Nothing can be changed in this mode (`update()` is blocked and `can()` returns false).
 
-The login page lists sample logins for testing: GoodCo (super admin), Lumen Yoga Studio and Pedal & Pour (Partner plan), Ironside Strength (Pay as you go), Greenleaf Juice Bar (waiting for verification) and Tidewater Pilates (offboarded). Any password works.
+The login page lists sample logins for testing: GoodCo (super admin), Lumen Yoga Studio and Pedal & Pour (Partner Pro), Ironside Strength (Partner Starter), Greenleaf Juice Bar (waiting for verification) and Tidewater Pilates (offboarded). Any password works.
 
 ## How it's built
 

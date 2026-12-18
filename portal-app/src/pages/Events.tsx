@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { HBars, LineChart } from '../components/charts';
 import { Icon } from '../components/Icon';
-import { Button, Card, Empty, LinkButton, Modal, Notice, PageHead, Stat, StatusBadge } from '../components/ui';
+import { Button, Card, Empty, LinkButton, Modal, Notice, PageHead, ProStat, Stat, StatusBadge } from '../components/ui';
 import { approveEvent, useAccount } from '../store';
 import { go } from '../router';
-import { fmtLong, fmtShort, fmtTime, fmtWhen, money, num, pct, pkgInfo } from '../lib';
+import { fmtLong, fmtShort, fmtTime, fmtWhen, money, num, pct, pkgInfo, PRO_COST_PER_EVENT } from '../lib';
 import type { AppEvent } from '../types';
 
 type Tab = 'upcoming' | 'drafts' | 'past';
@@ -298,7 +298,9 @@ function Results({ e }: { e: AppEvent }) {
   const views = s.viewsByDay.reduce((a, b) => a + b, 0);
   const today = s.viewsByDay[s.viewsByDay.length - 1];
   const pkg = pkgInfo(e.pkg);
-  const cost = e.pkg === 'partner' ? 75 : e.pkg === 'house' ? 0 : pkg?.price ?? 0;
+  const { account } = useAccount();
+  const full = account.plan !== 'Starter';
+  const cost = e.pkg === 'partner' ? PRO_COST_PER_EVENT : e.pkg === 'house' ? 0 : pkg?.price ?? 0;
   const days = s.viewsByDay.map((v, i) => ({ label: fmtShort(daysFromIso(e.featureStart!, i)), value: v }));
   const ended = e.status === 'ended';
   return (
@@ -307,8 +309,10 @@ function Results({ e }: { e: AppEvent }) {
         <Stat label="Views" value={num(views)} note={ended ? `Over ${s.viewsByDay.length} days` : `${num(today)} today`} />
         <Stat label="Taps" value={num(s.taps)} note={`${pct(s.taps, views)}% of views`} />
         <Stat label="RSVPs" value={num(s.rsvps)} note={`${pct(s.rsvps, s.taps)}% of taps`} />
-        {cost ? (
-          <Stat label="Cost per RSVP" value={s.rsvps ? money(Math.round((cost / s.rsvps) * 100) / 100) : '–'} note={e.pkg === 'partner' ? 'About $75 per event on Partner' : `${pkg?.name} · ${money(cost)}`} />
+        {!full ? (
+          <ProStat label="Cost per RSVP" />
+        ) : cost ? (
+          <Stat label="Cost per RSVP" value={s.rsvps ? money(Math.round((cost / s.rsvps) * 100) / 100) : '–'} note={e.pkg === 'partner' ? `About ${money(Math.round(PRO_COST_PER_EVENT))} per event on Pro` : `${pkg?.name} · ${money(cost)}`} />
         ) : (
           <Stat label="Check-ins" value={s.checkins ? num(s.checkins) : '–'} note={s.checkins ? `${pct(s.checkins, s.rsvps)}% of RSVPs` : `Counted at the event on ${fmtShort(e.start)}`} tone="muted" />
         )}
@@ -334,7 +338,7 @@ function Results({ e }: { e: AppEvent }) {
             ))}
             <div className="funnel__row">
               <span className="funnel__label">Check-ins</span>
-              <span className="row-meta funnel__note">{s.checkins ? `${num(s.checkins)} checked in, ${pct(s.checkins, s.rsvps)}% of RSVPs` : `Counted at the event on ${fmtDayShort(e.start)}`}</span>
+              <span className="row-meta funnel__note">{!full ? <a className="link" href="#/billing">Show-up rate is on Partner Pro</a> : s.checkins ? `${num(s.checkins)} checked in, ${pct(s.checkins, s.rsvps)}% of RSVPs` : `Counted at the event on ${fmtDayShort(e.start)}`}</span>
             </div>
           </div>
         </Card>

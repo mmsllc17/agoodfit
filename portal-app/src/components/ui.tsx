@@ -141,6 +141,22 @@ export function Stat({ label, value, note, tone = 'olive' }: { label: string; va
   );
 }
 
+/** A results number that only Partner Pro shows. */
+export function ProStat({ label }: { label: string }) {
+  return (
+    <Stat
+      label={label}
+      value={<span className="stat__pro">Pro</span>}
+      note={
+        <a className="link" href="#/billing">
+          See it on Partner Pro
+        </a>
+      }
+      tone="muted"
+    />
+  );
+}
+
 export function Checkbox({ on, onChange, label, disabled }: { on: boolean; onChange?: () => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} disabled={disabled} className={'check' + (on ? ' check--on' : '')} onClick={onChange}>

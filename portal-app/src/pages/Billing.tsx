@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../components/Icon';
 import { Button, Card, Meter, Modal, Notice, PageHead } from '../components/ui';
 import { useAccount } from '../store';
-import { daysFromToday, fmtLong, fmtShort, money, PACKAGES, PARTNER_EVENTS_PER_MONTH, PARTNER_MONTHLY, uid } from '../lib';
+import { daysFromToday, fmtLong, fmtShort, money, PACKAGES, PRO_EVENTS_PER_MONTH, PRO_MONTHLY, STARTER_MONTHLY, uid } from '../lib';
 
 export function Billing() {
   const { account, events, state, update, toast, log, can, owner, readOnly } = useAccount();
@@ -20,33 +20,33 @@ export function Billing() {
             <Icon name="check" size={24} stroke={2.4} />
           </span>
           <h2 className="card-display">House account, no billing</h2>
-          <p className="muted">{account.name} runs A Good Fit, so this account has every Partner feature, featured events are free, and there’s nothing to pay.</p>
+          <p className="muted">{account.name} runs A Good Fit, so this account has every Pro feature, featured events are free, and there’s nothing to pay.</p>
         </Card>
       </>
     );
   }
 
-  const isPartner = account.plan === 'Partner';
+  const isPro = account.plan === 'Pro';
 
   const upgrade = () => {
     update((d) => {
       const a = d.accounts.find((x) => x.id === account.id)!;
-      a.plan = 'Partner';
+      a.plan = 'Pro';
       a.renewsOn = daysFromToday(30);
-      d.invoices.push({ id: uid('in'), accountId: account.id, date: new Date().toISOString(), desc: 'Partner plan · monthly', amount: PARTNER_MONTHLY, status: 'Paid' });
-      log(d, 'upgraded to the Partner plan');
+      d.invoices.push({ id: uid('in'), accountId: account.id, date: new Date().toISOString(), desc: 'Pro plan · monthly', amount: PRO_MONTHLY, status: 'Paid' });
+      log(d, 'upgraded to Partner Pro');
     });
-    toast('You’re on Partner. You can start a club now.');
+    toast(`You’re on Pro. ${PRO_EVENTS_PER_MONTH} featured events a month are included.`);
     setConfirm(null);
   };
 
   const downgrade = () => {
     update((d) => {
       const a = d.accounts.find((x) => x.id === account.id)!;
-      a.plan = 'Pay as you go';
-      log(d, 'switched to Pay as you go');
+      a.plan = 'Starter';
+      log(d, 'switched to Partner Starter');
     });
-    toast(`Switched. Partner features stay on until ${account.renewsOn ? fmtShort(account.renewsOn) : 'the end of the period'}.`);
+    toast(`Switched. Pro features stay on until ${account.renewsOn ? fmtShort(account.renewsOn) : 'the end of the period'}.`);
     setConfirm(null);
   };
 
@@ -62,29 +62,35 @@ export function Billing() {
       <div className="cols">
         <div className="cols__main">
           <Card
-            title={isPartner ? 'Partner plan' : 'Pay as you go'}
-            sub={isPartner ? `${money(PARTNER_MONTHLY)} a month${account.renewsOn ? ` · Renews ${fmtLong(account.renewsOn)}` : ''}` : 'Pay per featured event. No monthly fee.'}
-            action={<span className={'tag ' + (isPartner ? 'tag--olive' : 'tag--muted')}>{isPartner ? 'Active' : 'Current plan'}</span>}
+            title={isPro ? 'Partner Pro' : 'Partner Starter'}
+            sub={`${money(isPro ? PRO_MONTHLY : STARTER_MONTHLY)} a month${account.renewsOn ? ` · Renews ${fmtLong(account.renewsOn)}` : account.verified ? '' : ' · Starts when you’re verified'}`}
+            action={<span className="tag tag--olive">Active</span>}
           >
-            {isPartner ? (
+            {isPro ? (
               <>
                 <p className="muted">
-                  {used} of {PARTNER_EVENTS_PER_MONTH} featured events used this month. Extra events use Spotlight or Boost pricing.
+                  {used} of {PRO_EVENTS_PER_MONTH} featured events used this month. Extra events use Spotlight or Boost pricing.
                 </p>
-                <Meter value={used} max={PARTNER_EVENTS_PER_MONTH} tone="gold" />
+                <Meter value={used} max={PRO_EVENTS_PER_MONTH} tone="gold" />
                 <ul className="ticks">
                   <li>Up to 4 featured events a month on Events, Home and the Community hub</li>
-                  <li>Start and run a club, with club events and member suggestions</li>
-                  <li>A monthly results report</li>
+                  <li>Full results: show-up rate and cost per RSVP for every event</li>
+                  <li>Team roles, so your staff can help run events</li>
+                  <li>Everything in Starter: partner profile, unlimited events and basic results</li>
                 </ul>
                 {canBill && (
                   <Button kind="ghost" size="sm" onClick={() => setConfirm('downgrade')}>
-                    Switch to Pay as you go
+                    Switch to Starter
                   </Button>
                 )}
               </>
             ) : (
               <>
+                <ul className="ticks">
+                  <li>Partner profile and unlimited events, including your own club</li>
+                  <li>Basic results: views, taps and RSVPs</li>
+                  <li>Feature events one at a time:</li>
+                </ul>
                 <div className="price-list">
                   {PACKAGES.filter((p) => p.id !== 'partner').map((p) => (
                     <div key={p.id} className="price-list__row">
@@ -98,10 +104,10 @@ export function Billing() {
                 </div>
                 <div className="upsell">
                   <div>
-                    <div className="row-title">Partner · {money(PARTNER_MONTHLY)} a month</div>
-                    <div className="row-meta">Up to 4 featured events a month, plus your own club.</div>
+                    <div className="row-title">Partner Pro · {money(PRO_MONTHLY)} a month</div>
+                    <div className="row-meta">Includes {PRO_EVENTS_PER_MONTH} featured events a month on Events, Home and the Community hub, plus full results and team roles.</div>
                   </div>
-                  {canBill && <Button onClick={() => setConfirm('upgrade')}>Upgrade to Partner</Button>}
+                  {canBill && <Button onClick={() => setConfirm('upgrade')}>Upgrade to Pro</Button>}
                 </div>
               </>
             )}
@@ -143,7 +149,7 @@ export function Billing() {
 
         <div className="cols__side">
           <Card title="Payment method">
-            {isPartner || invoices.length ? (
+            {account.verified || invoices.length ? (
               <div className="person">
                 <span className="icon-circle icon-circle--muted">
                   <Icon name="card" size={20} />
@@ -164,9 +170,10 @@ export function Billing() {
           </Card>
           <Card title="How billing works">
             <ul className="ticks">
+              <li>Starter is {money(STARTER_MONTHLY)} a month and starts once you’re verified.</li>
+              <li>Pro is {money(PRO_MONTHLY)} a month and includes {PRO_EVENTS_PER_MONTH} featured events. Extra events use Spotlight or Boost pricing.</li>
               <li>Featured events are charged only after they’re approved.</li>
-              <li>Partner renews monthly. Cancel any time and keep it until the period ends.</li>
-              <li>Prices are placeholders while pricing is finalized.</li>
+              <li>Plans renew monthly. Cancel any time and keep your plan until the period ends.</li>
             </ul>
           </Card>
         </div>
@@ -174,29 +181,29 @@ export function Billing() {
 
       {confirm === 'upgrade' && (
         <Modal
-          title="Upgrade to Partner?"
+          title="Upgrade to Partner Pro?"
           onClose={() => setConfirm(null)}
           footer={
             <>
               <Button kind="secondary" onClick={() => setConfirm(null)}>
                 Not now
               </Button>
-              <Button onClick={upgrade}>Upgrade for {money(PARTNER_MONTHLY)} a month</Button>
+              <Button onClick={upgrade}>Upgrade for {money(PRO_MONTHLY)} a month</Button>
             </>
           }
         >
-          <p>You’ll be charged {money(PARTNER_MONTHLY)} today and every month after. You get up to 4 featured events a month and can start a club right away.</p>
+          <p>You’ll be charged {money(PRO_MONTHLY)} today and every month after, in place of Starter. You get {PRO_EVENTS_PER_MONTH} featured events a month included, full results and team roles.</p>
           <p className="muted small">Prototype: no card is charged.</p>
         </Modal>
       )}
       {confirm === 'downgrade' && (
         <Modal
-          title="Switch to Pay as you go?"
+          title="Switch to Partner Starter?"
           onClose={() => setConfirm(null)}
           footer={
             <>
               <Button kind="secondary" onClick={() => setConfirm(null)}>
-                Keep Partner
+                Keep Pro
               </Button>
               <Button kind="danger" onClick={downgrade}>
                 Switch
@@ -204,7 +211,7 @@ export function Billing() {
             </>
           }
         >
-          <p>You won’t be charged again. Your club stays visible, but you won’t be able to create new club events once the current period ends.</p>
+          <p>From your next renewal you’ll pay {money(STARTER_MONTHLY)} a month. Your profile, club and events stay. Featured events go back to Spotlight or Boost pricing, results go back to basic, and team members lose access.</p>
         </Modal>
       )}
     </>
